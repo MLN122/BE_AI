@@ -1,5 +1,6 @@
 """FastAPI wrapper around the Political Economy RAG chatbot."""
 import uuid
+import os
 from typing import Dict, List
 
 from fastapi import FastAPI, HTTPException
@@ -12,9 +13,12 @@ from src.config import ANTHROPIC_API_KEY
 
 app = FastAPI(title="Political Economy RAG API", version="1.0.0")
 
+_origins_env = os.getenv("FRONTEND_ORIGINS", "*")
+ALLOWED_ORIGINS = [o.strip() for o in _origins_env.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

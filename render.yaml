@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: be-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGINS
+        value: https://your-frontend-domain.vercel.app
+      - key: DATA_DIR
+        value: /var/data/documents
+      - key: CHROMA_DIR
+        value: /var/data/chroma_db
+      - key: EMBEDDING_MODEL_DIR
+        value: /var/data/models/bge-m3
+      - key: EMBEDDING_DEVICE
+        value: cpu
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-4-6
+    disk:
+      name: be-ai-data
+      mountPath: /var/data
+      sizeGB: 10
