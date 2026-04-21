@@ -1,8 +1,8 @@
 # Secrets
 .env
 
-# Vector database (regenerated from documents)
-chroma_db/
+# Vector database — ignore only the heavy model cache inside it, not the DB itself
+chroma_db/models/
 
 # Python
 __pycache__/

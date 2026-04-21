@@ -1,5 +1,7 @@
 """FastAPI wrapper around the Political Economy RAG chatbot."""
 import uuid
+import asyncio
+from contextlib import asynccontextmanager
 from typing import Dict, List
 
 from fastapi import FastAPI, HTTPException
@@ -10,7 +12,25 @@ from src.chatbot import PoliticalEconomyChatbot
 from src.ingest import ingest_documents, list_indexed_sources
 from src.config import ANTHROPIC_API_KEY
 
-app = FastAPI(title="Political Economy RAG API", version="1.0.0")
+
+def _warm_resources() -> None:
+    """Load the embedding model and open the ChromaDB collection at startup."""
+    try:
+        from src.retrieval import _resources
+        _resources()
+        print("Resources pre-warmed successfully.")
+    except Exception as exc:
+        print(f"Warning: resource pre-warm failed — {exc}")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    loop = asyncio.get_event_loop()
+    await loop.run_in_executor(None, _warm_resources)
+    yield
+
+
+app = FastAPI(title="Political Economy RAG API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

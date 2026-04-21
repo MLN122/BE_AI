@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: mln122-be-ai
+    runtime: python
+    plan: starter          # 512 MB RAM, always-on — bge-m3 cần ít nhất 512 MB
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false        # nhập tay trong dashboard, KHÔNG lưu vào file này
+      - key: EMBEDDING_DEVICE
+        value: cpu
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-4-6
